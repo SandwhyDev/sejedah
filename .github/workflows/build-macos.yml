@@ -1,0 +1,58 @@
+name: Build macOS Universal DMG
+
+on:
+  push:
+    branches: [desktop]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout desktop source
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Setup Rust with macOS Universal targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Run Rust unit tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml
+
+      - name: Build universal macOS DMG
+        run: npx tauri build --target universal-apple-darwin --bundles dmg --config src-tauri/tauri.macos.ci.conf.json
+
+      - name: Collect DMG artifact
+        run: |
+          mkdir -p release-assets
+          DMG=$(ls src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg | head -n 1)
+          echo "Found DMG: $DMG"
+          cp "$DMG" release-assets/Sejedah_1.0.0_universal.dmg
+          ls -lh release-assets/Sejedah_1.0.0_universal.dmg
+
+      - name: Publish GitHub Release v1.0.0
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Sejedah v1.0.0
+          draft: false
+          prerelease: false
+          body: |
+            ## Sejedah v1.0.0 (macOS Universal)
+            Universal installer untuk **Apple Silicon (M1/M2/M3/M4)** dan **Intel**.
+
+            > Catatan macOS Gatekeeper: karena installer ini belum ditandatangani Apple Developer ID, saat pertama membuka `Sejedah.app` klik kanan → **Open** (atau jalankan `xattr -cr /Applications/Sejedah.app`).
+          files: release-assets/Sejedah_1.0.0_universal.dmg
