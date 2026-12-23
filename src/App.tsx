@@ -2,6 +2,8 @@ import { useState } from "react";
 import {
   APP_NAME,
   APP_VERSION,
+  MACOS_DOWNLOAD_URL,
+  MACOS_INSTALLER_FILENAME,
   WINDOWS_DOWNLOAD_URL,
   WINDOWS_INSTALLER_FILENAME,
 } from "./config";
@@ -50,7 +52,7 @@ export default function App() {
               EN
             </button>
           </div>
-          <a className="btn-nav" href={WINDOWS_DOWNLOAD_URL} download={WINDOWS_INSTALLER_FILENAME}>
+          <a className="btn-nav" href="#download">
             {copy.navCta}
           </a>
         </div>
@@ -69,10 +71,15 @@ export default function App() {
               download={WINDOWS_INSTALLER_FILENAME}
             >
               <PlatformIcon id="windows" size={18} />
-              <span>{copy.heroDownload}</span>
+              <span>{copy.heroDownloadWin}</span>
             </a>
-            <a className="btn-secondary" href="#preview">
-              {copy.heroTry}
+            <a
+              className="btn-secondary"
+              href={MACOS_DOWNLOAD_URL}
+              download={MACOS_INSTALLER_FILENAME}
+            >
+              <PlatformIcon id="macos" size={18} />
+              <span>{copy.heroDownloadMac}</span>
             </a>
           </div>
           <p className="hero-meta">{copy.heroMeta}</p>
@@ -126,26 +133,51 @@ export default function App() {
             <p>{copy.dlLead}</p>
           </div>
 
-          <div className="download-windows">
-            <div className="dl-win-info">
-              <div className="dl-win-top">
-                <span className="dl-icon-wrap">
-                  <PlatformIcon id="windows" size={24} />
-                </span>
-                <span className="badge-live">{copy.winBadge}</span>
+          <div className="download-grid">
+            <div className="download-windows">
+              <div className="dl-win-info">
+                <div className="dl-win-top">
+                  <span className="dl-icon-wrap">
+                    <PlatformIcon id="windows" size={24} />
+                  </span>
+                  <span className="badge-live">{copy.winBadge}</span>
+                </div>
+                <h3>{copy.winTitle}</h3>
+                <p>{copy.winDesc}</p>
+                <span className="dl-meta">{copy.winMeta}</span>
               </div>
-              <h3>{copy.winTitle}</h3>
-              <p>{copy.winDesc}</p>
-              <span className="dl-meta">{copy.winMeta}</span>
+              <a
+                className="btn-primary btn-dl-large"
+                href={WINDOWS_DOWNLOAD_URL}
+                download={WINDOWS_INSTALLER_FILENAME}
+              >
+                <PlatformIcon id="windows" size={18} />
+                <span>{copy.winBtn}</span>
+              </a>
             </div>
-            <a
-              className="btn-primary btn-dl-large"
-              href={WINDOWS_DOWNLOAD_URL}
-              download={WINDOWS_INSTALLER_FILENAME}
-            >
-              <PlatformIcon id="windows" size={18} />
-              <span>{copy.winBtn}</span>
-            </a>
+
+            <div className="download-windows">
+              <div className="dl-win-info">
+                <div className="dl-win-top">
+                  <span className="dl-icon-wrap">
+                    <PlatformIcon id="macos" size={24} />
+                  </span>
+                  <span className="badge-live">{copy.macBadge}</span>
+                </div>
+                <h3>{copy.macTitle}</h3>
+                <p>{copy.macDesc}</p>
+                <span className="dl-meta">{copy.macMeta}</span>
+                <p className="dl-note">{copy.macNote}</p>
+              </div>
+              <a
+                className="btn-primary btn-dl-large"
+                href={MACOS_DOWNLOAD_URL}
+                download={MACOS_INSTALLER_FILENAME}
+              >
+                <PlatformIcon id="macos" size={18} />
+                <span>{copy.macBtn}</span>
+              </a>
+            </div>
           </div>
 
           <div className="platform-list">

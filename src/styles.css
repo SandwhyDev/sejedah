@@ -247,6 +247,7 @@ main,
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   height: 48px;
   padding: 0 22px;
   border-radius: 999px;
@@ -1116,16 +1117,28 @@ main,
   padding-bottom: 84px;
 }
 
+.download-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
 .download-windows {
   border-radius: 20px;
-  padding: 28px 32px;
+  padding: 26px 28px;
   background: linear-gradient(145deg, rgba(26, 63, 102, 0.56) 0%, rgba(12, 27, 46, 0.88) 100%);
   border: 1px solid rgba(232, 201, 135, 0.36);
   display: flex;
-  align-items: center;
+  flex-direction: column;
   justify-content: space-between;
-  gap: 24px;
-  flex-wrap: wrap;
+  gap: 22px;
+}
+
+.dl-note {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--ink-soft);
+  line-height: 1.5;
 }
 
 .dl-win-info {
@@ -1311,7 +1324,8 @@ main,
     align-items: center;
   }
   .flow-list,
-  .principles-grid {
+  .principles-grid,
+  .download-grid {
     grid-template-columns: 1fr;
   }
   .download-windows {
