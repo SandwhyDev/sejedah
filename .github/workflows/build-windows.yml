@@ -1,0 +1,91 @@
+name: Build Windows Installer
+
+on:
+  push:
+    branches: [desktop]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "GitHub Release tag for signed installer (e.g. v1.0.0)"
+        required: false
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    env:
+      SIGNPATH_ORG: ${{ secrets.SIGNPATH_ORGANIZATION_ID }}
+      SIGNPATH_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+    steps:
+      - name: Checkout desktop source
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Run Rust unit tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml
+
+      - name: Build Windows NSIS installer
+        run: npx tauri build --bundles nsis --config src-tauri/tauri.windows.ci.conf.json
+
+      - name: Collect Windows installer artifact
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release-assets | Out-Null
+          $setup = Get-ChildItem "src-tauri/target/release/bundle/nsis/*_x64-setup.exe" | Select-Object -First 1
+          if (-not $setup) { throw "NSIS installer not found!" }
+          Copy-Item $setup.FullName "release-assets/$($setup.Name)" -Force
+          Write-Host "Collected: release-assets/$($setup.Name) ($($setup.Length) bytes)"
+          "SETUP_NAME=$($setup.Name)" >> $env:GITHUB_ENV
+
+      - name: Upload unsigned installer artifact
+        id: upload-unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: sejedah-windows-installer
+          path: release-assets/${{ env.SETUP_NAME }}
+          if-no-files-found: error
+
+      - name: Submit signing request to SignPath Foundation
+        if: env.SIGNPATH_ORG != '' && env.SIGNPATH_TOKEN != ''
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ secrets.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: sejedah
+          signing-policy-slug: release-signing
+          artifact-configuration-slug: windows-installer
+          github-artifact-id: ${{ steps.upload-unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed-assets
+
+      - name: Upload signed installer artifact
+        if: env.SIGNPATH_ORG != '' && env.SIGNPATH_TOKEN != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: sejedah-windows-installer-signed
+          path: signed-assets/${{ env.SETUP_NAME }}
+          if-no-files-found: error
+
+      - name: Publish signed installer to GitHub Release
+        if: env.SIGNPATH_ORG != '' && env.SIGNPATH_TOKEN != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag || 'v1.0.0' }}
+          name: Sejedah ${{ inputs.release_tag || 'v1.0.0' }}
+          draft: false
+          prerelease: false
+          files: signed-assets/${{ env.SETUP_NAME }}

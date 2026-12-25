@@ -1,4 +1,4 @@
-name: Release Hayya
+name: Release Sejedah
 
 on:
   push:
@@ -36,7 +36,7 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: v__VERSION__
-          releaseName: "Hayya v__VERSION__"
-          releaseBody: "Pembaruan Hayya untuk Windows. Silakan unduh installer atau update langsung dari dalam aplikasi (Pengaturan → Tentang → Periksa pembaruan)."
+          releaseName: "Sejedah v__VERSION__"
+          releaseBody: "Pembaruan Sejedah untuk Windows. Silakan unduh installer atau update langsung dari dalam aplikasi (Pengaturan → Tentang → Periksa pembaruan)."
           releaseDraft: false
           prerelease: false
