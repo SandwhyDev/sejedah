@@ -504,6 +504,7 @@ main,
 .pv-hero-eta {
   font-size: 13.5px;
   color: rgba(255, 255, 255, 0.75);
+  font-variant-numeric: tabular-nums;
 }
 
 .pv-hero-right {

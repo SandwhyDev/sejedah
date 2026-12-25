@@ -173,15 +173,6 @@ export const REMINDERS = [
   },
 ];
 
-export const SAMPLE_PRAYERS = [
-  { id: "fajr", labelId: "Subuh", labelEn: "Fajr", time: "04.14", isPrayer: true },
-  { id: "sunrise", labelId: "Syuruq", labelEn: "Sunrise", time: "05.36", isPrayer: false },
-  { id: "dhuhr", labelId: "Dzuhur", labelEn: "Dhuhr", time: "11.53", isPrayer: true },
-  { id: "asr", labelId: "Ashar", labelEn: "Asr", time: "15.20", isPrayer: true },
-  { id: "maghrib", labelId: "Maghrib", labelEn: "Maghrib", time: "18.08", isPrayer: true },
-  { id: "isha", labelId: "Isya", labelEn: "Isha", time: "19.24", isPrayer: true },
-] as const;
-
 export const COPY = {
   id: {
     navPreview: "Pratinjau",
