@@ -34,7 +34,8 @@
     "windows": {
       "nsis": {
         "installMode": "currentUser",
-        "languages": ["English", "Indonesian"]
+        "languages": ["English", "Indonesian"],
+        "installerIcon": "icons/icon.ico"
       }
     }
   },
